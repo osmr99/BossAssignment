@@ -25,8 +25,7 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private float lockTimer;
     [SerializeField] private float windowTimer;
 
-    [SerializeField] Player_Inputs playerInputs; 
-
+    [SerializeField] Player_Inputs playerInputs;
 
     public bool isAttacking => lockTimer > 0;
 
@@ -40,8 +39,17 @@ public class PlayerAttack : MonoBehaviour
             triggerHashes[i] = Animator.StringToHash(combo[i].animTrigger);
     }
 
-    private void OnEnable() => playerInputs.Enable();
-    private void OnDisable() => playerInputs.Disable();
+    private void OnEnable()
+    {
+        playerInputs.Enable();
+        playerInputs.Player.Attack.performed += OnAttack;
+    }
+
+    private void OnDisable()
+    {
+        playerInputs.Disable();
+        playerInputs.Player.Attack.performed -= OnAttack;
+    }
 
 
     private void Update()
@@ -62,8 +70,6 @@ public class PlayerAttack : MonoBehaviour
             if(windowTimer <= 0)
                 step = 0;
         }
-
-        //if(playerInputs.Player.Move.performed)
     }
     void OnAttack(InputAction.CallbackContext ctx)
     {
@@ -79,5 +85,7 @@ public class PlayerAttack : MonoBehaviour
         windowTimer = 0;
 
         step++;
+        if(step >= combo.Length)
+            step = 0;
     }
 }

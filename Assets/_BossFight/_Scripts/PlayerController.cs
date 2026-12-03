@@ -25,6 +25,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         playerInputs = new Player_Inputs();
+        playerAttack = GetComponent<PlayerAttack>();
         cc = GetComponent<CharacterController>();
         anim = GetComponentInChildren<Animator>();
         _cam = Camera.main.transform;
@@ -43,7 +44,10 @@ public class PlayerController : MonoBehaviour
 
     void HandleInputs()
     {
-        moveInput = playerInputs.Player.Move.ReadValue<Vector2>();
+        if(!playerAttack.isAttacking)
+            moveInput = playerInputs.Player.Move.ReadValue<Vector2>();
+        else
+            moveInput = Vector2.zero;
     }
 
     void HandleMovement()
