@@ -29,6 +29,8 @@ public class PlayerAttack : MonoBehaviour
 
     public bool isAttacking => lockTimer > 0;
 
+    PlayerHealthScript healthScript;
+
     private void Awake()
     {
         playerInputs = new Player_Inputs();
@@ -37,6 +39,7 @@ public class PlayerAttack : MonoBehaviour
         triggerHashes = new int[combo.Length];
         for (int i = 0; i < triggerHashes.Length; i++)
             triggerHashes[i] = Animator.StringToHash(combo[i].animTrigger);
+        healthScript = GetComponent<PlayerHealthScript>();
     }
 
     private void OnEnable()
@@ -70,6 +73,9 @@ public class PlayerAttack : MonoBehaviour
             if(windowTimer <= 0)
                 step = 0;
         }
+
+        if (healthScript.isDead)
+            OnDisable();
     }
     void OnAttack(InputAction.CallbackContext ctx)
     {

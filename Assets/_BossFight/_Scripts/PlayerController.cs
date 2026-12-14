@@ -1,4 +1,8 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using TMPro;
 
 public class PlayerController : MonoBehaviour
 {
@@ -7,6 +11,8 @@ public class PlayerController : MonoBehaviour
     [SerializeField] Animator anim;
     [SerializeField] CharacterController cc;
     [SerializeField] Transform _cam;
+    bool lockMouse = true;
+    PlayerHealthScript healthScript;
 
     [Header("Movement")]
     public float moveSpeed = 6f;
@@ -21,6 +27,12 @@ public class PlayerController : MonoBehaviour
 
     [Header("Booleans")]
     [SerializeField] private bool isGrounded;
+    [SerializeField] private bool canDodge;
+
+    public float dodgeCooldown;
+    float elapsedTime;
+    float percentageComplete;
+    [SerializeField] Image dodgeBar;
 
     private void Awake()
     {
@@ -29,6 +41,7 @@ public class PlayerController : MonoBehaviour
         cc = GetComponent<CharacterController>();
         anim = GetComponentInChildren<Animator>();
         _cam = Camera.main.transform;
+        healthScript = GetComponent<PlayerHealthScript>();
     }
 
     private void OnEnable() => playerInputs.Enable();
@@ -37,9 +50,34 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        elapsedTime += Time.deltaTime;
+
         isGrounded = Physics.CheckSphere(groundCheck.position, 0.2f, groundLayer);
         HandleInputs();
         HandleMovement();
+
+        if(Keyboard.current.altKey.wasPressedThisFrame)
+            lockMouse = !lockMouse;
+
+        if (lockMouse)
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+        else
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
+        if (healthScript.isDead)
+            OnDisable();
+
+        if(!canDodge)
+        {
+            percentageComplete = elapsedTime / dodgeCooldown;
+            dodgeBar.fillAmount = Mathf.Lerp(0, 1, percentageComplete);
+        }
     }
 
     void HandleInputs()
@@ -48,6 +86,13 @@ public class PlayerController : MonoBehaviour
             moveInput = playerInputs.Player.Move.ReadValue<Vector2>();
         else
             moveInput = Vector2.zero;
+
+        if (!playerAttack.isAttacking && playerInputs.Player.Dodge.triggered && canDodge)
+        {
+            canDodge = false;
+            StartCoroutine(Dodging());
+        }
+            
     }
 
     void HandleMovement()
@@ -65,5 +110,15 @@ public class PlayerController : MonoBehaviour
         else
             transform.rotation = Quaternion.Euler(0f, _angle, 0f);
         cc.Move(newDirection * moveSpeed * Time.deltaTime);
+    }
+
+    IEnumerator Dodging()
+    {
+        elapsedTime = 0;
+        dodgeBar.fillAmount = 0;
+        anim.SetTrigger("Dodge");
+        healthScript.invTimeReal = healthScript.invTime / 2f;
+        yield return new WaitForSeconds(dodgeCooldown);
+        canDodge = true;
     }
 }

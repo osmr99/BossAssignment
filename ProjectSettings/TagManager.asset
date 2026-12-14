@@ -5,6 +5,9 @@ TagManager:
   serializedVersion: 3
   tags:
   - SwordHitVolume
+  - Boss
+  - MeleeSphere
+  - Fireball
   layers:
   - Default
   - TransparentFX
@@ -13,8 +16,8 @@ TagManager:
   - Water
   - UI
   - Ground
-  - 
-  - 
+  - Player
+  - Boss
   - 
   - 
   - 
